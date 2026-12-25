@@ -1,7 +1,22 @@
 [
   {
-    "id": "REPLACE_WITH_REAL_CHANNEL_ID",
-    "name": "اسم القناة",
+    "id": "UCaqx8wGPmcFODxZUM98HpTw",
+    "name": "الشروق - مسلسلات وبرامج",
     "category": "series"
+  },
+  {
+    "id": "UCd9ox6D3VbhNp3kJNTxQzCQ",
+    "name": "الشروق TV",
+    "category": "talk"
+  },
+  {
+    "id": "UC7juqGpIJG7yAQugsXAoYUQ",
+    "name": "سميرة TV",
+    "category": "cooking"
+  },
+  {
+    "id": "UChpDX3wtCZTaRbpJNDZlOpw",
+    "name": "الشروق Extra",
+    "category": "archive"
   }
 ]
