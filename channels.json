@@ -1,22 +1,37 @@
 [
   {
     "id": "UCaqx8wGPmcFODxZUM98HpTw",
-    "name": "الشروق - مسلسلات وبرامج",
+    "name": "الشروق مسلسلات",
     "category": "series"
   },
   {
-    "id": "UCd9ox6D3VbhNp3kJNTxQzCQ",
-    "name": "الشروق TV",
-    "category": "talk"
-  },
-  {
     "id": "UC7juqGpIJG7yAQugsXAoYUQ",
-    "name": "سميرة TV",
-    "category": "cooking"
+    "name": "Samira TV",
+    "category": "series"
   },
   {
-    "id": "UChpDX3wtCZTaRbpJNDZlOpw",
-    "name": "الشروق Extra",
-    "category": "archive"
+    "id": "UCoAqxtPwSGstLWHo4ANgujQ",
+    "name": "التلفزيون الجزائري EPTV",
+    "category": "series"
+  },
+  {
+    "id": "UCZX_vgW4txoI-AHhxg1ef_A",
+    "name": "El Djazairia One",
+    "category": "series"
+  },
+  {
+    "id": "UCrlNcuh-u3CLh_0xIVLz90A",
+    "name": "Elwatania TV",
+    "category": "series"
+  },
+  {
+    "id": "UC6J0DolxQORuQSlBRPHjEpQ",
+    "name": "الأرشيف الرقمي للسينما الجزائرية",
+    "category": "movies"
+  },
+  {
+    "id": "UCFakAkvl4nRL9rWGHU5E5BQ",
+    "name": "Film Algiers",
+    "category": "movies"
   }
 ]

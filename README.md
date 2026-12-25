@@ -1,17 +1,14 @@
-# DZ Stremio v0.2: RSS edition
+# DZ Stremio v0.4: Series & Films Only
 
-No Google Cloud account or YouTube API key needed. This is a starter, not a populated library.
+Upload all five files to the **root** of your existing GitHub repo and replace older versions. In Render, deploy latest commit. Do not add any API key.
 
-## Configure
-Edit `channels.json`: replace the placeholder with a real public YouTube channel ID (24 characters starting UC). Add more entries, one per channel, with a `name` and `category` from: `series`, `comedy`, `talk`, `cooking`, `religion`, `movies`, `archive`. A channel may be listed more than once under different categories, but that does not classify its individual videos. Prefer dedicated programme channels; manually review content and rights before publishing.
+Tests:
+- `/manifest.json` should say 0.4.0.
+- `/catalog/series/series.json` lists recognized series (if recent RSS titles match).
+- `/catalog/movie/movies.json` lists candidate films (if recent RSS uploads match).
 
-## Run / deploy
-Use Node.js 18+. `npm install` then `npm start`. On Render create a Web Service from this repository; build command `npm install`, start command `npm start`, Node runtime. The service reads `PORT` from the host. Install in Stremio using the deployed HTTPS `/manifest.json` URL.
+Only two catalogs are exposed: Algerian series and Algerian films. Series are grouped using editable title aliases in `series.json`, with numbered episodes only. Film candidates are filtered by title words. Source channels are listed in `channels.json`.
 
-## Limits
-- YouTube Atom feeds typically contain only ~15 latest videos per channel. No full history, search across all YouTube, or seasons/episodes yet.
-- The app fetches feeds every 15 minutes per process, but stores only an in-memory snapshot. Restarts discard prior data. Add a database to build a historical library.
-- Some videos disallow embedded playback, and Stremio client support differs.
-- RSS feeds are undocumented and may change. Network errors may leave catalogs empty.
-- Respect YouTube terms and content owners; link to authorized/publicly shared videos, do not download/rehost them.
-- Before a large public release: channel verification, per-video categorization, moderation, persistent storage, monitoring and testing.
+**Limitations**: RSS usually exposes only ~15 newest uploads per channel. Historical playlists are NOT imported, and no persistent database is included yet. Thus empty or incomplete catalogs do not mean a deployment failure. RSS has no duration or license field; film detection is provisional and needs manual review. Some videos may not permit embedding. Avoid adding uploads without publication rights; this add-on only links to YouTube videos.
+
+Stremio may cache the old manifest; refresh or reinstall after deployment. For a comprehensive library, next phase requires curated playlist/video IDs and a persistent catalog rather than relying on RSS alone.
