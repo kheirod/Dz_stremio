@@ -1,19 +1,17 @@
-# DZ Stremio 🇩🇿 (starter v0.1)
+# DZ Stremio v0.2: RSS edition
 
-Public Stremio add-on prototype for Algerian YouTube programmes. It searches public, embeddable YouTube videos and presents them in seven Arabic-language catalogs. It does **not** download or rehost video.
+No Google Cloud account or YouTube API key needed. This is a starter, not a populated library.
 
-## Setup
-1. Install Node.js 18+.
-2. Run `npm install`.
-3. Create a YouTube Data API v3 key in Google Cloud Console, enable the API and set `YOUTUBE_API_KEY` in your environment (see `.env.example`; the app does not auto-load `.env`).
-4. Run `npm start` (or `PORT=7000 YOUTUBE_API_KEY=... npm start`).
-5. For local testing, add `http://127.0.0.1:7000/manifest.json` in Stremio's add-on installation UI, where supported.
-6. For public use, deploy this Node service to an HTTPS hosting provider and share `https://YOUR-HOST/manifest.json`. Keep the API key server-side and configure API quotas/restrictions.
+## Configure
+Edit `channels.json`: replace the placeholder with a real public YouTube channel ID (24 characters starting UC). Add more entries, one per channel, with a `name` and `category` from: `series`, `comedy`, `talk`, `cooking`, `religion`, `movies`, `archive`. A channel may be listed more than once under different categories, but that does not classify its individual videos. Prefer dedicated programme channels; manually review content and rights before publishing.
 
-## Important limitations
-- Prototype, not yet hosted or published. It searches by Algerian programme keywords; results may include irrelevant uploads or unauthorized copies. A public launch should use a maintained allowlist of verified official/licensed channels and a moderation process.
-- Results are individual videos, not grouped into seasons/episodes. Episode grouping and freshness feeds are planned.
-- YouTube playback requires a compatible Stremio client and video embedding permission; some clients or videos may fail.
-- YouTube search.list consumes significant quota (typically 100 units/request); implement shared caching, rate limiting, pagination tokens, and channel indexing before a large public launch.
-- Check YouTube API Services Terms, policies, attribution and player restrictions before distribution.
-- Requires a public HTTPS server for use by others. No server or API key is included.
+## Run / deploy
+Use Node.js 18+. `npm install` then `npm start`. On Render create a Web Service from this repository; build command `npm install`, start command `npm start`, Node runtime. The service reads `PORT` from the host. Install in Stremio using the deployed HTTPS `/manifest.json` URL.
+
+## Limits
+- YouTube Atom feeds typically contain only ~15 latest videos per channel. No full history, search across all YouTube, or seasons/episodes yet.
+- The app fetches feeds every 15 minutes per process, but stores only an in-memory snapshot. Restarts discard prior data. Add a database to build a historical library.
+- Some videos disallow embedded playback, and Stremio client support differs.
+- RSS feeds are undocumented and may change. Network errors may leave catalogs empty.
+- Respect YouTube terms and content owners; link to authorized/publicly shared videos, do not download/rehost them.
+- Before a large public release: channel verification, per-video categorization, moderation, persistent storage, monitoring and testing.

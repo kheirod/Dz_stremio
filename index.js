@@ -1,50 +1,45 @@
 const { addonBuilder, serveHTTP } = require('stremio-addon-sdk');
-const key = process.env.YOUTUBE_API_KEY;
+const { XMLParser } = require('fast-xml-parser');
+const channels = require('./channels.json');
 const categories = [
-  ['series','مسلسلات جزائرية','مسلسل جزائري الحلقة'],
-  ['comedy','كوميديا جزائرية','كوميديا جزائرية حلقة'],
-  ['talk','برامج حوارية','برنامج حواري جزائري'],
-  ['cooking','طبخ جزائري','برنامج طبخ جزائري'],
-  ['religion','برامج دينية','برنامج ديني جزائري'],
-  ['movies','أفلام جزائرية','فيلم جزائري كامل'],
-  ['archive','أرشيف التلفزيون','التلفزيون الجزائري أرشيف']
+ ['series','مسلسلات جزائرية'],['comedy','كوميديا جزائرية'],
+ ['talk','برامج حوارية'],['cooking','طبخ جزائري'],
+ ['religion','برامج دينية'],['movies','أفلام جزائرية'],
+ ['archive','أرشيف التلفزيون'],['latest','أحدث الإصدارات']
 ];
-const manifest = {id:'dz.stremio.youtube.shows',version:'0.1.0',name:'DZ Stremio 🇩🇿',description:'فهرس البرامج الجزائرية المجانية المنشورة على يوتيوب',resources:['catalog','meta','stream'],types:['movie'],idPrefixes:['dzyt:'],catalogs:categories.map(([id,name])=>({type:'movie',id,name,extra:[{name:'search',isRequired:false},{name:'skip',isRequired:false}]}))};
-const builder = new addonBuilder(manifest);
-const cache = new Map();
-async function yt(endpoint, params) {
-  if (!key) throw Error('YOUTUBE_API_KEY is missing');
-  const url = new URL('https://www.googleapis.com/youtube/v3/'+endpoint);
-  Object.entries({...params,key}).forEach(([k,v])=>url.searchParams.set(k,String(v)));
-  const r=await fetch(url); if(!r.ok) throw Error('YouTube API '+r.status+': '+(await r.text()).slice(0,200));
-  return r.json();
+const manifest={id:'dz.stremio.youtube.shows',version:'0.2.0',name:'DZ Stremio 🇩🇿',description:'البرامج الجزائرية المجانية من قنوات يوتيوب المختارة',resources:['catalog','meta','stream'],types:['movie'],idPrefixes:['dzyt:'],catalogs:categories.map(([id,name])=>({type:'movie',id,name,extra:[{name:'search',isRequired:false}]}))};
+const builder=new addonBuilder(manifest);
+const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'@_',removeNSPrefix:true});
+let snapshot={time:0,items:[]};
+function arr(x){return x==null?[]:Array.isArray(x)?x:[x]}
+function validChannel(c){return /^UC[A-Za-z0-9_-]{22}$/.test(c.id)&&categories.some(x=>x[0]===c.category)}
+async function feed(c){
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);
+ try{
+  const url='https://www.youtube.com/feeds/videos.xml?channel_id='+encodeURIComponent(c.id);
+  const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);
+  const parsed=parser.parse(await response.text());
+  return arr(parsed.feed?.entry).map(e=>{
+   const id=String(e.videoId||'');if(!/^[\w-]{11}$/.test(id))return null;
+   const title=String(e.title||'');const description=String(e.group?.description||'');
+   return {id:'dzyt:'+id,type:'movie',name:title,description,poster:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',background:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',category:c.category,channel:c.name||String(e.author?.name||''),published:String(e.published||'')};
+  }).filter(Boolean);
+ }finally{clearTimeout(timer)}
 }
-function item(id, title, description, poster) {return {id:'dzyt:'+id,type:'movie',name:title,description:description||'',poster:poster||undefined,background:poster||undefined};}
+async function allItems(){
+ if(Date.now()-snapshot.time<900000)return snapshot.items;
+ const results=await Promise.allSettled(channels.filter(validChannel).map(feed));
+ const unique=new Map();for(const r of results)if(r.status==='fulfilled')for(const x of r.value)unique.set(x.id,x);
+ const items=[...unique.values()].sort((a,b)=>b.published.localeCompare(a.published));
+ if(items.length||!snapshot.items.length)snapshot={time:Date.now(),items};
+ else snapshot.time=Date.now();
+ return snapshot.items;
+}
+function meta(x){const {category,channel,published,...m}=x;return m}
 builder.defineCatalogHandler(async ({id,extra={}})=>{
-  const cat=categories.find(c=>c[0]===id); if(!cat)return {metas:[]};
-  const query=extra.search?String(extra.search).slice(0,100):cat[2];
-  const skip=Math.min(Math.max(parseInt(extra.skip||0,10)||0,0),200);
-  const cacheKey=id+'|'+query+'|'+skip;
-  if(cache.has(cacheKey)&&Date.now()-cache.get(cacheKey).time<1800000)return {metas:cache.get(cacheKey).items};
-  try {
-    // Search only embeddable public videos. Skip uses page windows, capped to limit API usage.
-    let token; let data;
-    for(let page=0;page<=Math.floor(skip/25);page++){
-      data=await yt('search',{part:'snippet',q:query,type:'video',videoEmbeddable:'true',videoSyndicated:'true',maxResults:25,order:'relevance',pageToken:token||''});
-      token=data.nextPageToken; if(!token)break;
-    }
-    const metas=(data.items||[]).map(x=>item(x.id.videoId,x.snippet.title,x.snippet.description,x.snippet.thumbnails?.high?.url||x.snippet.thumbnails?.medium?.url));
-    cache.set(cacheKey,{time:Date.now(),items:metas});return {metas};
-  }catch(e){console.error(e.message);return {metas:[]};}
+ const items=await allItems();const search=String(extra.search||'').toLocaleLowerCase().trim();
+ return {metas:items.filter(x=>(id==='latest'||x.category===id)&&(!search||(x.name+' '+x.description+' '+x.channel).toLocaleLowerCase().includes(search))).slice(0,100).map(meta)};
 });
-builder.defineMetaHandler(async ({id})=>{
-  const videoId=id.slice(5);if(!/^[\w-]{11}$/.test(videoId))return {meta:null};
-  try {const r=await yt('videos',{part:'snippet,status',id:videoId});const v=r.items?.[0];if(!v||!v.status?.embeddable)return {meta:null};
-    return {meta:item(videoId,v.snippet.title,v.snippet.description,v.snippet.thumbnails?.high?.url)};
-  }catch(e){console.error(e.message);return {meta:null};}
-});
-builder.defineStreamHandler(async ({id})=>{
-  const videoId=id.slice(5);return {streams:/^[\w-]{11}$/.test(videoId)?[{name:'YouTube',ytId:videoId}]:[]};
-});
+builder.defineMetaHandler(async ({id})=>({meta:(await allItems()).find(x=>x.id===id)?meta((await allItems()).find(x=>x.id===id)):null}));
+builder.defineStreamHandler(async ({id})=>{const video=id.slice(5);return {streams:/^[\w-]{11}$/.test(video)?[{name:'YouTube',ytId:video}]:[]}});
 serveHTTP(builder.getInterface(),{port:Number(process.env.PORT)||7000});
-console.log('DZ Stremio running on port '+(process.env.PORT||7000));
