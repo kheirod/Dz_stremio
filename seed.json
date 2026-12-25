@@ -1,0 +1,23 @@
+{
+  "series": [
+    {
+      "id": "mirage",
+      "name": "الميراج",
+      "episodes": [
+        {
+          "videoId": "x2kJhk40IgU",
+          "title": "الميراج | الموسم 01 | الحلقة 12 | EL MIRAGE SAISON 01 EPISODE 12",
+          "season": 1,
+          "episode": 12
+        }
+      ]
+    }
+  ],
+  "movies": [
+    {
+      "videoId": "EqfSiguocVQ",
+      "title": "Hier, des Témoins (1968) - Amar Laskri",
+      "source": "Archives Numériques du Cinéma Algérien"
+    }
+  ]
+}
