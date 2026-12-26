@@ -1,0 +1,26 @@
+{
+  "_note": "قوائم تشغيل وحلقات كاملة موثقة. أي فيديو أقل من 15 دقيقة أو إعلان/مقتطف يُستبعد تلقائيًا.",
+  "playlists": [
+    { "names": ["حداش حداش", "11.11", "Hdach Hdach"], "season": 1, "playlist": "PLvC1-xem-YBWVeUMPJ6R-QHkXFbSAXUfD" },
+    { "names": ["ولاد الحلال", "أولاد الحلال", "Wlad Hlal"], "season": 1, "playlist": "PLBt4aqmN1hFntr0Jjiwq0NlDrIJViA_5D" },
+    { "names": ["عاشور العاشر", "Achour 10", "Sultan Achour"], "season": 1, "playlist": "PLZzO5Omem8DavaiMFocimjn6br6kzUUPa" }
+  ],
+  "episodes": [
+    { "names": ["حداش حداش", "11.11"], "season": 2, "episode": 1,  "ytId": "5IdJbytQpWI", "title": "حداش حداش | الموسم الثاني | الحلقة 01" },
+    { "names": ["حداش حداش", "11.11"], "season": 2, "episode": 2,  "ytId": "DkpspkLr_BM", "title": "حداش حداش | الموسم الثاني | الحلقة 02" },
+    { "names": ["حداش حداش", "11.11"], "season": 2, "episode": 11, "ytId": "GskT_Z_Q0fs", "title": "حداش حداش | الموسم الثاني | الحلقة 11" },
+
+    { "names": ["الميراج", "El Mirage"], "season": 1, "episode": 1,  "ytId": "rJUj8wuGsiA", "title": "الميراج | الموسم 01 | الحلقة 01" },
+    { "names": ["الميراج", "El Mirage"], "season": 1, "episode": 3,  "ytId": "Rm3hSwsSq4k", "title": "الميراج | الموسم 01 | الحلقة 03" },
+    { "names": ["الميراج", "El Mirage"], "season": 1, "episode": 5,  "ytId": "ssxn_Nj-HHI", "title": "الميراج | الموسم 01 | الحلقة 05" },
+    { "names": ["الميراج", "El Mirage"], "season": 1, "episode": 12, "ytId": "x2kJhk40IgU", "title": "الميراج | الموسم 01 | الحلقة 12" },
+
+    { "names": ["البراني", "El Berrani"], "season": 1, "episode": 1,  "ytId": "_AZeND5pQ7w", "title": "البراني | الحلقة 01" },
+    { "names": ["البراني", "El Berrani"], "season": 2, "episode": 4,  "ytId": "Dd3IN02kLsM", "title": "البراني | الموسم الثاني | الحلقة 04" },
+    { "names": ["البراني", "El Berrani"], "season": 2, "episode": 15, "ytId": "Xb6siFpzEus", "title": "البراني | الموسم الثاني | الحلقة 15" },
+
+    { "names": ["عاشور العاشر", "Achour 10"], "season": 3, "episode": 1, "ytId": "JeatMGD3fyQ", "title": "عاشور العاشر | الموسم 3 | الحلقة 01" },
+    { "names": ["عاشور العاشر", "Achour 10"], "season": 3, "episode": 4, "ytId": "3OWlOPkw_Qg", "title": "عاشور العاشر | الموسم 3 | الحلقة 04" }
+  ],
+  "movies": []
+}
