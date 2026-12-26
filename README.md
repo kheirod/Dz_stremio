@@ -1,7 +1,18 @@
-# DZ Stremio v0.6 metadata foundation
+# DZ Stremio v0.7 - Algerian Cinema & Drama Catalog
 
-This update is built from the six uploaded files and retains the corrected `released` logic. Upload the six files in this ZIP to the root of the existing GitHub repository, replacing older files; `catalog_review.json` is new. Render: Deploy latest commit.
+**Purpose:** Show all 52 reference series and 52 reference films, even without a verified streaming link. The existing YouTube playback handler is preserved. This is a metadata library and NOT a promise that all titles are playable.
 
-The editorial file contains 52 series and 52 movies as a **reference inventory**, not 104 playable entries. Only shows with discovered or seeded episodes, and films with discovered or seeded video IDs, are displayed. This avoids dead cards. The app uses verified editorial summaries where available; otherwise it gives a transparent short placeholder. For images, it uses YouTube thumbnail images for playable items, not fake official posters. Future verified official poster URLs can be added as `poster` and `background` fields to `series.json` entries.
+## Install
+Upload the seven files in this ZIP to the root of the same GitHub repository, replacing the old files. Render > Manual Deploy > Deploy latest commit. Do not remove the existing addon. Test:
+- `/manifest.json` should report 0.7.0
+- `/catalog/series/series.json` should include 52 editorial series
+- `/catalog/movie/movies.json` should include 52 editorial films plus available YouTube candidates
+- `/meta/series/dz-series-046.json` should show El Mirage with its seeded episode
+- `/meta/movie/dz-movie-001.json` should show the Battle of Algiers with no stream
 
-Tests: `/manifest.json` should report 0.6.0; `/catalog/series/series.json`; `/catalog/movie/movies.json`; `/meta/series/dzshow%3Amirage.json`. Dates remain omitted when unknown. No database or full archive importer yet. Do not interpret an empty result as a missing source. Preserve copyright and embedding restrictions.
+## Behavior
+Catalog entries have stable IDs (`dz-series-001` and `dz-movie-001` etc.). Editorial series with available episodes include them in the series metadata. Titles without a verified source have no playable episodes/streams and explicitly say so. Existing `dzshow:` and `dzyt:` routes still work for legacy library links. The invalid empty `released` date fix remains in place.
+
+Posters are used only when a verified URL is available, otherwise Stremio uses its default missing-art display. A large number of summaries are pending verification. Do not claim those titles are streamable. YouTube RSS remains incomplete and is only a discovery source.
+
+The editorial list contains 104 entries and has not been independently audited for every title, date, or rights status. Review before public promotion.
