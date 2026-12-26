@@ -1,7 +1,7 @@
 const {addonBuilder,serveHTTP}=require('stremio-addon-sdk');
 const {XMLParser}=require('fast-xml-parser');
-const channels=require('./channels.json'),shows=require('./series.json'),seed=require('./seed.json');
-const manifest={id:'dz.stremio.youtube.shows',version:'0.5.0',name:'DZ Stremio 🇩🇿',description:'مسلسلات وأفلام جزائرية من مصادر مختارة',resources:['catalog','meta','stream'],types:['series','movie'],idPrefixes:['dzshow:','dzyt:','dz-series-','dz-movie-'],catalogs:[{type:'series',id:'series',name:'مسلسلات جزائرية',extra:[{name:'search',isRequired:false}]},{type:'movie',id:'movies',name:'أفلام جزائرية',extra:[{name:'search',isRequired:false}]}]};
+const channels=require('./channels.json'),shows=require('./series.json'),seed=require('./seed.json'),editorial=require('./catalog_review.json');
+const manifest={id:'dz.stremio.youtube.shows',version:'0.7.1',name:'DZ Stremio 🇩🇿',description:'مسلسلات وأفلام جزائرية من مصادر مختارة',resources:['catalog','meta','stream'],types:['series','movie'],idPrefixes:['dzshow:','dzyt:','dz-series-','dz-movie-'],catalogs:[{type:'series',id:'series',name:'مسلسلات جزائرية',extra:[{name:'search',isRequired:false}]},{type:'movie',id:'movies',name:'أفلام جزائرية',extra:[{name:'search',isRequired:false}]}]};
 const b=new addonBuilder(manifest),parser=new XMLParser({ignoreAttributes:false,removeNSPrefix:true});let cache={at:0,videos:[]};
 const arr=x=>x==null?[]:Array.isArray(x)?x:[x];
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\u064b-\u065f\u0640]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
