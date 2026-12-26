@@ -1,7 +1,7 @@
-# DZ Stremio v0.5 - non-empty seed + RSS
+# DZ Stremio v0.6 metadata foundation
 
-Upload all six files to repository root, deploy latest commit on Render, then test `/catalog/series/series.json` and `/catalog/movie/movies.json`.
+This update is built from the six uploaded files and retains the corrected `released` logic. Upload the six files in this ZIP to the root of the existing GitHub repository, replacing older files; `catalog_review.json` is new. Render: Deploy latest commit.
 
-The `seed.json` file contains one explicitly identified episode (El Mirage S1 E12, previously observed in the user's own catalog) and one film (Hier, des Temoins, observed in the user's catalog). These are starter entries, **not a complete archive**. The live RSS source continues to supply recent uploads; film title heuristics can still produce false positives, so review them before public promotion.
+The editorial file contains 52 series and 52 movies as a **reference inventory**, not 104 playable entries. Only shows with discovered or seeded episodes, and films with discovered or seeded video IDs, are displayed. This avoids dead cards. The app uses verified editorial summaries where available; otherwise it gives a transparent short placeholder. For images, it uses YouTube thumbnail images for playable items, not fake official posters. Future verified official poster URLs can be added as `poster` and `background` fields to `series.json` entries.
 
-Add *verified* episode IDs and film IDs to `seed.json` for a stable catalog. YouTube RSS does not provide a complete archive or duration metadata. No database, automatic playlist importer, or legal rights verification is included. YouTube playback may be restricted by its owner. Stremio may require reinstall/refresh after the version update.
+Tests: `/manifest.json` should report 0.6.0; `/catalog/series/series.json`; `/catalog/movie/movies.json`; `/meta/series/dzshow%3Amirage.json`. Dates remain omitted when unknown. No database or full archive importer yet. Do not interpret an empty result as a missing source. Preserve copyright and embedding restrictions.
