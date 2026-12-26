@@ -1,0 +1,51 @@
+{
+  "dzstatic:el-mirage": [
+    {
+      "season": 1,
+      "episode": 1,
+      "ytId": "rJUj8wuGsiA"
+    },
+    {
+      "season": 1,
+      "episode": 2,
+      "ytId": "_Rvug16yZwc"
+    },
+    {
+      "season": 1,
+      "episode": 8,
+      "ytId": "nkRpxpgEU0Y"
+    },
+    {
+      "season": 1,
+      "episode": 12,
+      "ytId": "x2kJhk40IgU"
+    }
+  ],
+  "dzstatic:el-berrani": [
+    {
+      "season": 1,
+      "episode": 1,
+      "ytId": "_AZeND5pQ7w"
+    },
+    {
+      "season": 1,
+      "episode": 14,
+      "ytId": "SXddCoS8yag"
+    },
+    {
+      "season": 2,
+      "episode": 4,
+      "ytId": "Dd3IN02kLsM"
+    },
+    {
+      "season": 2,
+      "episode": 5,
+      "ytId": "1YaNoYNo2Yg"
+    },
+    {
+      "season": 2,
+      "episode": 6,
+      "ytId": "Ly34NPQR82M"
+    }
+  ]
+}

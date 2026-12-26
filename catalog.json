@@ -1,0 +1,142 @@
+[
+  {
+    "id": "dzstatic:el-mirage",
+    "type": "series",
+    "name": "الميراج",
+    "releaseInfo": "2026",
+    "description": "دراما جزائرية عن خمس نساء تتشابك حكاياتهن في حي واحد. عرض على الشروق سنة 2026."
+  },
+  {
+    "id": "dzstatic:el-berrani",
+    "type": "series",
+    "name": "البراني",
+    "releaseInfo": "2024",
+    "description": "دراما اجتماعية عن ثلاثة إخوة تتقاطع مصائرهم مع صراعات العائلة والجريمة."
+  },
+  {
+    "id": "dzstatic:hdach-hdach",
+    "type": "series",
+    "name": "حداش حداش 11.11",
+    "releaseInfo": "2023",
+    "description": "مسلسل جزائري يجمع التشويق والغموض والتحقيق في جرائم معقدة."
+  },
+  {
+    "id": "dzstatic:wlad-hlal",
+    "type": "series",
+    "name": "ولاد الحلال",
+    "releaseInfo": "2019",
+    "description": "دراما جزائرية تدور في وهران حول الأخوين مرزاق وزينو وبحثهما عن أسرارهما العائلية."
+  },
+  {
+    "id": "dzstatic:el-batha",
+    "type": "series",
+    "name": "البطحة",
+    "releaseInfo": "2023",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:bnat-el-mahrousa",
+    "type": "series",
+    "name": "بنات المحروسة",
+    "releaseInfo": "2025",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:erbaa",
+    "type": "series",
+    "name": "الرباعة",
+    "releaseInfo": "2025",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:yema",
+    "type": "series",
+    "name": "يما",
+    "releaseInfo": "2020",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:dar-lefchouch",
+    "type": "series",
+    "name": "دار لفشوش",
+    "releaseInfo": "2023",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:alardh",
+    "type": "series",
+    "name": "الأرض",
+    "releaseInfo": "2025",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:kiya",
+    "type": "series",
+    "name": "كية",
+    "releaseInfo": "2026",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:dmou3-lawlia",
+    "type": "series",
+    "name": "دموع لولية",
+    "releaseInfo": "2024",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:digourdi",
+    "type": "series",
+    "name": "ديقوردي",
+    "releaseInfo": "2026",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:el-khzana",
+    "type": "series",
+    "name": "الخزانة",
+    "releaseInfo": "2026",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:moulat-dar",
+    "type": "series",
+    "name": "مولات الدار",
+    "releaseInfo": "2026",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:babor-ellouh",
+    "type": "series",
+    "name": "بابور اللوح",
+    "releaseInfo": "2022",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:la-gazette",
+    "type": "series",
+    "name": "لاڤازات",
+    "releaseInfo": "2025",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:hayer-fi-dzayer",
+    "type": "series",
+    "name": "حاير في دزاير",
+    "releaseInfo": "2020",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:indama-tatamarrad",
+    "type": "series",
+    "name": "عندما تتمرد الأخلاق",
+    "releaseInfo": "2008",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  },
+  {
+    "id": "dzstatic:machaer",
+    "type": "series",
+    "name": "مشاعر",
+    "releaseInfo": "2021",
+    "description": "مسلسل جزائري ضمن أرشيف DZ Stremio. المعلومات التفصيلية قيد التوثيق."
+  }
+]

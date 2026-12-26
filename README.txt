@@ -1,0 +1,1 @@
+DZ Stremio Static Trial: standalone test service. Do NOT replace the current working Render service. Deploy as a second Render Web Service, npm start. Uses no YouTube API. Only 9 confirmed episode IDs are included; catalog has 20 series. The remaining episode links need offline validation and import. No poster links are guessed. Existing movies are NOT included in this test.
