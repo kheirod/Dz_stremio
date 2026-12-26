@@ -1,26 +1,281 @@
 {
-  "_note": "قوائم تشغيل وحلقات كاملة موثقة. أي فيديو أقل من 15 دقيقة أو إعلان/مقتطف يُستبعد تلقائيًا.",
-  "playlists": [
-    { "names": ["حداش حداش", "11.11", "Hdach Hdach"], "season": 1, "playlist": "PLvC1-xem-YBWVeUMPJ6R-QHkXFbSAXUfD" },
-    { "names": ["ولاد الحلال", "أولاد الحلال", "Wlad Hlal"], "season": 1, "playlist": "PLBt4aqmN1hFntr0Jjiwq0NlDrIJViA_5D" },
-    { "names": ["عاشور العاشر", "Achour 10", "Sultan Achour"], "season": 1, "playlist": "PLZzO5Omem8DavaiMFocimjn6br6kzUUPa" }
-  ],
-  "episodes": [
-    { "names": ["حداش حداش", "11.11"], "season": 2, "episode": 1,  "ytId": "5IdJbytQpWI", "title": "حداش حداش | الموسم الثاني | الحلقة 01" },
-    { "names": ["حداش حداش", "11.11"], "season": 2, "episode": 2,  "ytId": "DkpspkLr_BM", "title": "حداش حداش | الموسم الثاني | الحلقة 02" },
-    { "names": ["حداش حداش", "11.11"], "season": 2, "episode": 11, "ytId": "GskT_Z_Q0fs", "title": "حداش حداش | الموسم الثاني | الحلقة 11" },
-
-    { "names": ["الميراج", "El Mirage"], "season": 1, "episode": 1,  "ytId": "rJUj8wuGsiA", "title": "الميراج | الموسم 01 | الحلقة 01" },
-    { "names": ["الميراج", "El Mirage"], "season": 1, "episode": 3,  "ytId": "Rm3hSwsSq4k", "title": "الميراج | الموسم 01 | الحلقة 03" },
-    { "names": ["الميراج", "El Mirage"], "season": 1, "episode": 5,  "ytId": "ssxn_Nj-HHI", "title": "الميراج | الموسم 01 | الحلقة 05" },
-    { "names": ["الميراج", "El Mirage"], "season": 1, "episode": 12, "ytId": "x2kJhk40IgU", "title": "الميراج | الموسم 01 | الحلقة 12" },
-
-    { "names": ["البراني", "El Berrani"], "season": 1, "episode": 1,  "ytId": "_AZeND5pQ7w", "title": "البراني | الحلقة 01" },
-    { "names": ["البراني", "El Berrani"], "season": 2, "episode": 4,  "ytId": "Dd3IN02kLsM", "title": "البراني | الموسم الثاني | الحلقة 04" },
-    { "names": ["البراني", "El Berrani"], "season": 2, "episode": 15, "ytId": "Xb6siFpzEus", "title": "البراني | الموسم الثاني | الحلقة 15" },
-
-    { "names": ["عاشور العاشر", "Achour 10"], "season": 3, "episode": 1, "ytId": "JeatMGD3fyQ", "title": "عاشور العاشر | الموسم 3 | الحلقة 01" },
-    { "names": ["عاشور العاشر", "Achour 10"], "season": 3, "episode": 4, "ytId": "3OWlOPkw_Qg", "title": "عاشور العاشر | الموسم 3 | الحلقة 04" }
-  ],
-  "movies": []
+  "version": "playlists-v2",
+  "episode_rules": {
+    "order_by": "episode_number_in_title",
+    "last_episode_keywords": [
+      "الأخيرة",
+      "Final",
+      "Dernier"
+    ],
+    "exclude_title_keywords": [
+      "making of",
+      "best of",
+      "كواليس",
+      "أقوى المشاهد",
+      "ما لم يعرض",
+      "أفضل لقطات",
+      "استعدوا"
+    ],
+    "min_duration_sec": 300
+  },
+  "series": [
+    {
+      "name": "الميراج",
+      "name_fr": "El Mirage",
+      "season": 1,
+      "playlist_id": "PLM_oPO7xlLGs",
+      "channel": "EchoroukTV",
+      "year": 2026,
+      "expected_episodes": null,
+      "status": "ongoing",
+      "note": "9 حلقات حاليًا، العرض مستمر"
+    },
+    {
+      "name": "الرباعة",
+      "name_fr": "Erbaa",
+      "season": 2,
+      "playlist_id": "PLcYJXtxPnMY3q-Lf1aNsLjkJ948q0LbQs",
+      "channel": "EchoroukTV",
+      "year": null,
+      "expected_episodes": 22,
+      "status": "complete",
+      "note": ""
+    },
+    {
+      "name": "البراني",
+      "name_fr": "El Berrani",
+      "season": 1,
+      "playlist_id": "PLcYJXtxPnMY0QFT3XOGbRAKvPB1Cobvxr",
+      "channel": "EchoroukTV",
+      "year": 2024,
+      "expected_episodes": 20,
+      "status": "complete",
+      "note": ""
+    },
+    {
+      "name": "البراني",
+      "name_fr": "El Berrani",
+      "season": 2,
+      "playlist_id": "PLcYJXtxPnMY2to0QGmqGD_NV0bBpveJgW",
+      "channel": "EchoroukTV",
+      "year": 2026,
+      "expected_episodes": 21,
+      "status": "complete",
+      "note": ""
+    },
+    {
+      "name": "بنات المحروسة",
+      "name_fr": "Bnat El Mahrousa",
+      "season": 1,
+      "playlist_id": "PLcYJXtxPnMY2bYl83Ai8VsqmzhnwDf4F1",
+      "channel": "EchoroukTV",
+      "year": 2025,
+      "expected_episodes": 20,
+      "status": "complete",
+      "note": "فيديو مخفي واحد"
+    },
+    {
+      "name": "حداش حداش",
+      "name_fr": "Hdach Hdach",
+      "season": 1,
+      "playlist_id": "PLcYJXtxPnMY1WYOWEPSCmR7_nbzQiVjMo",
+      "channel": "EchoroukTV",
+      "year": 2023,
+      "expected_episodes": 24,
+      "status": "incomplete",
+      "note": "الحلقتان 3 و4 مفقودتان، والترتيب مختلط"
+    },
+    {
+      "name": "حداش حداش",
+      "name_fr": "Hdach Hdach",
+      "season": 2,
+      "playlist_id": "PLcYJXtxPnMY0IFs225_bWugPT6tckIuOz",
+      "channel": "EchoroukTV",
+      "year": null,
+      "expected_episodes": 25,
+      "status": "complete",
+      "note": "الحلقة الأخيرة = 25"
+    },
+    {
+      "name": "البطحة",
+      "name_fr": "El Batha",
+      "season": 1,
+      "playlist_id": "PLcYJXtxPnMY2j_yqeeiWq2wDi3oXIqPYj",
+      "channel": "EchoroukTV",
+      "year": 2023,
+      "expected_episodes": 20,
+      "status": "complete",
+      "note": ""
+    },
+    {
+      "name": "يما",
+      "name_fr": "Yema",
+      "season": 3,
+      "playlist_id": "PLcYJXtxPnMY39vlEivLN6WPYpWDaYaztG",
+      "channel": "EchoroukTV",
+      "year": 2022,
+      "expected_episodes": 25,
+      "status": "complete",
+      "note": "إخراج مديح بلعيد، سيناريو سفيان دحماني",
+      "description": "تأليف سفيان دحماني، إخراج مديح بلعيد. بطولة مونية بن فغول وريم الرياحي ومروى بشوشة ونادية قاسي."
+    },
+    {
+      "name": "بابور اللوح",
+      "name_fr": "Babor Ellouh",
+      "season": 1,
+      "playlist_id": "PLAdxlhHlZsCzmQ8x2sboKjZOmLTFQ6JGy",
+      "channel": "TMV Studios (قائمة _Abde_Raouf_Arafat_)",
+      "year": 2022,
+      "expected_episodes": 16,
+      "status": "complete",
+      "note": "16 حلقة من TMV Studios؛ القائمة القديمة PLcYJXtxPnMY2wmdA0Y-3FtrwekwGZn3ed غير مقروءة"
+    },
+    {
+      "name": "حاير في دزاير",
+      "name_fr": "Hayer fi Dzayer",
+      "season": 1,
+      "playlist_id": "PLcYJXtxPnMY3kAenPJgpPBfhnGqylKpTc",
+      "channel": "EchoroukTV",
+      "year": null,
+      "expected_episodes": 20,
+      "status": "incomplete",
+      "note": "17 حلقة فقط؛ تنقص 14 و17 و19"
+    },
+    {
+      "name": "ديقوردي",
+      "name_fr": "Digourdi",
+      "season": 1,
+      "playlist_id": "PLoaO49wLsALAlGLxQwpjG5swmBH9v2Zop",
+      "channel": "Samira TV",
+      "year": null,
+      "expected_episodes": 20,
+      "status": "complete",
+      "note": ""
+    },
+    {
+      "name": "كية",
+      "name_fr": "Kiya",
+      "season": 1,
+      "playlist_id": "PLoaO49wLsALBBfXIOY5vPOudQlagBqCFN",
+      "channel": "Samira TV",
+      "year": null,
+      "expected_episodes": 24,
+      "status": "complete",
+      "note": ""
+    },
+    {
+      "name": "الأرض",
+      "name_fr": "Alardh",
+      "season": 1,
+      "playlist_id": "PLoaO49wLsALDztJJJmIxOheeUsqeF3WAB",
+      "channel": "Samira TV",
+      "year": null,
+      "expected_episodes": 26,
+      "status": "complete",
+      "note": ""
+    },
+    {
+      "name": "لاڤازات",
+      "name_fr": "La Gazette",
+      "season": 1,
+      "playlist_id": "PLoaO49wLsALCrcinvHBCltlyMkhxJ4QJP",
+      "channel": "Samira TV",
+      "year": null,
+      "expected_episodes": 21,
+      "status": "incomplete",
+      "note": "الحلقة 13 مفقودة"
+    },
+    {
+      "name": "دموع لولية",
+      "name_fr": "Dmou3 Lawlia",
+      "season": 1,
+      "playlist_id": "PLoaO49wLsALDAiJDq1w5YJAahT0oArklo",
+      "channel": "Samira TV",
+      "year": 2024,
+      "expected_episodes": 23,
+      "status": "complete",
+      "note": "الترتيب مختلط"
+    },
+    {
+      "name": "دار لفشوش",
+      "name_fr": "Dar Lefchouch",
+      "season": 1,
+      "playlist_id": "PLoaO49wLsALBPGJQGvnCgSHKw13EZg4yO",
+      "channel": "Samira TV",
+      "year": null,
+      "expected_episodes": 20,
+      "status": "complete",
+      "note": ""
+    },
+    {
+      "name": "دار لفشوش",
+      "name_fr": "Dar Lefchouch",
+      "season": 2,
+      "playlist_id": "PLoaO49wLsALAy1nmr5mrF-TCzW7zBqXOC",
+      "channel": "Samira TV",
+      "year": 2024,
+      "expected_episodes": 23,
+      "status": "complete",
+      "note": ""
+    },
+    {
+      "name": "الخزانة",
+      "name_fr": "El Khzana",
+      "season": 1,
+      "playlist_id": "PL55uFy4KSH5hgzVCmBMSORkU7GytBQvDO",
+      "channel": "Samira TV (قائمة YOUCEF KYO)",
+      "year": null,
+      "expected_episodes": 20,
+      "status": "complete",
+      "note": ""
+    },
+    {
+      "name": "مولات الدار",
+      "name_fr": "Moulat Dar",
+      "season": 1,
+      "playlist_id": "PLPhyFt2uLm8XurBd1NIQkc9rpZ8Jjdk3a",
+      "channel": "Moulat Dar",
+      "year": null,
+      "expected_episodes": 22,
+      "status": "incomplete",
+      "note": "الحلقة 7 مفقودة"
+    },
+    {
+      "name": "عندما تتمرد الأخلاق",
+      "name_fr": "Indama Tatamarrad El Akhlaq",
+      "season": 1,
+      "playlist_id": "PLyisN4GZy8jIN-s-pzTAebk0YxN4_HpUN",
+      "channel": "Le Bon Coin Algerien",
+      "year": 2008,
+      "expected_episodes": null,
+      "status": "unofficial",
+      "note": "رفع غير رسمي",
+      "description": "قصة أستاذ جزائري يدرّس في سوريا وعلاقته بفتاة دمشقية. إنتاج التلفزيون الجزائري وأطلس فيلم (2008)."
+    },
+    {
+      "name": "غير معروف",
+      "name_fr": "",
+      "season": 1,
+      "playlist_id": "PL5iizWfwzKvqxCZuHg7-oqv-2cmspZo6J",
+      "channel": "",
+      "year": null,
+      "expected_episodes": null,
+      "status": "unverified",
+      "note": "تعذر قراءة القائمة"
+    },
+    {
+      "name": "مشاعر",
+      "name_fr": "Machaer",
+      "season": 2,
+      "playlist_id": "PLjChPcUM8LINOywE7O3lV7BQa5Slpx5Nn",
+      "channel": "مختلط: الشروق + Zaki Milo + آخرون (قائمة Cherry)",
+      "year": null,
+      "expected_episodes": 20,
+      "status": "mixed_sources",
+      "note": "الحلقات 1-20 موجودة، لكن 12 منها من قنوات غير رسمية؛ آخر فيديو (البطحة 07) يجب استبعاده",
+      "exclude_video_titles": [
+        "البطحة"
+      ]
+    }
+  ]
 }

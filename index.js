@@ -1,308 +1,191 @@
-// DZ Stremio v0.9.0 — فهرس الأفلام والمسلسلات الجزائرية
-// يعمل دون مكتبات خارجية (Node 18+)
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
+// DZ Stremio v1.0.0 — مسلسلات جزائرية من قوائم تشغيل YouTube رسمية
+// المتغيرات: YT_API_KEY (اختياري لكن موصى به), PORT, ADDON_ID
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
 
-const VERSION = "0.9.0";
 const PORT = process.env.PORT || 7000;
-const RAW = "https://raw.githubusercontent.com/kheirod/Dz_stremio/main";
-const DEFAULT_DATE = new Date("2000-01-01").toISOString();
-const MIN_SECONDS = 15 * 60; // أقل من 15 دقيقة = مقطع وليس حلقة كاملة
+const YT_KEY = process.env.YT_API_KEY || '';
+const ADDON_ID = process.env.ADDON_ID || 'org.kheirod.dzstremio'; // ضع معرّف الإضافة القديم إن كان مختلفًا
+const CACHE_MS = 6 * 3600 * 1000;
 
-// ---------- تحميل الملفات ----------
-function load(file, fallback) {
-  try { return JSON.parse(fs.readFileSync(path.join(__dirname, file), "utf8")); }
-  catch (e) { console.log(`تعذر قراءة ${file}: ${e.message}`); return fallback; }
+const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, 'playlists.json'), 'utf8'));
+const RULES = DATA.episode_rules || {};
+const EXCLUDE = (RULES.exclude_title_keywords || []).map(s => s.toLowerCase());
+const MIN_DUR = RULES.min_duration_sec || 300;
+
+// ---------- تجميع المواسم في مسلسلات ----------
+const slug = s => (s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const SERIES = {};
+for (const p of DATA.series) {
+  if (!p.playlist_id || p.name === 'غير معروف') continue;
+  const id = 'dz:' + (slug(p.name_fr) || p.playlist_id);
+  if (!SERIES[id]) SERIES[id] = { id, name: p.name, name_fr: p.name_fr, channel: p.channel, years: [], seasons: [], description: p.description, poster: p.poster };
+  const s = SERIES[id];
+  if (p.year) s.years.push(p.year);
+  if (p.poster) s.poster = p.poster;
+  if (p.description) s.description = p.description;
+  s.seasons.push(p);
 }
-const asArray = (x, keys) => {
-  if (Array.isArray(x)) return x;
-  if (x && typeof x === "object") for (const k of keys) if (Array.isArray(x[k])) return x[k];
-  return [];
-};
-const editorialRaw = load("catalog_review.json", []);
-const seedRaw = load("seed.json", {});
-const seriesRaw = load("series.json", []);
-const playlistsRaw = load("playlists.json", { playlists: [], episodes: [] });
+for (const s of Object.values(SERIES)) s.seasons.sort((a, b) => a.season - b.season);
 
-const norm = s => String(s || "").toLowerCase()
-  .replace(/[\u064B-\u0652]/g, "").replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
-  .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-const BAD = /trailer|promo|برومو|إعلان|اعلان|مقتطف|best of|اقوى مشاهد|اقوي مشاهد|كواليس|#shorts/i;
-
-// ---------- الفهرس المرجعي ----------
-const editorialList = asArray(editorialRaw, ["items", "works", "catalog", "metas"]);
-const counters = { series: 0, movie: 0 };
-const editorial = editorialList.map(it => {
-  const t = String(it.type || it.kind || "").toLowerCase();
-  const type = /movie|film|فيلم/.test(t) ? "movie" : "series";
-  counters[type]++;
-  const id = it.id && /^dz-(series|movie)-\d+/.test(it.id) ? it.id : `dz-${type}-${String(counters[type]).padStart(3, "0")}`;
-  const name = it.name || it.title_ar || it.title || it.arabic_title || id;
-  const year = it.year || it.releaseInfo || "";
-  const label = type === "movie" ? "فيلم جزائري" : "مسلسل جزائري";
-  return {
-    ...it, id, type, name, year: String(year || ""),
-    aliases: [name, it.title, it.title_fr, it.title_en, it.original_title, ...(it.aliases || [])].filter(Boolean),
-    description: it.description || it.summary ||
-      `${label}${year ? ` (${year})` : ""}، من أعمال السينما والدراما الجزائرية. ملخص القصة قيد الإعداد.`,
-    poster: it.poster || `${RAW}/posters/${id}.jpg`,
-    youtube: it.youtube || it.ytId || it.youtubeId || null
-  };
-});
-const byId = Object.fromEntries(editorial.map(e => [e.id, e]));
-
-// ---------- مطابقة الأسماء ----------
-const seriesDefs = asArray(seriesRaw, ["series", "items"]).map(s => {
-  const aliases = [s.name, s.title, s.id, ...(s.aliases || s.keywords || [])].filter(Boolean);
-  return { key: s.id || s.name, aliases, target: findWork(aliases) };
-});
-function findWork(names, type = "series") {
-  const ns = (names || []).map(norm).filter(n => n.length > 1);
-  if (!ns.length) return null;
-  const pool = editorial.filter(x => x.type === type);
-  const e = pool.find(x => x.aliases.some(a => ns.includes(norm(a))))
-    || pool.find(x => x.aliases.some(a => norm(a).length > 2 && ns.some(n => n.includes(norm(a)) || norm(a).includes(n))));
-  return e ? e.id : null;
-}
-function matchSeries(text, key) {
-  if (key) {
-    const d = seriesDefs.find(s => norm(s.key) === norm(key) || s.aliases.some(a => norm(a) === norm(key)));
-    if (d && d.target) return d.target;
-    const id = findWork([key]); if (id) return id;
-  }
-  const t = norm(text);
-  for (const d of seriesDefs) if (d.target && d.aliases.some(a => norm(a).length > 2 && t.includes(norm(a)))) return d.target;
+// ---------- استخراج رقم الحلقة ----------
+const WORDS = { 'الأولى':1,'الاولى':1,'الاولي':1,'الثانية':2,'الثالثة':3,'الرابعة':4,'الخامسة':5,'السادسة':6,'السابعة':7,'الثامنة':8,'التاسعة':9,'العاشرة':10 };
+const LAST = /(الأخيرة|الاخيرة|final|finale|dernier)/i;
+function episodeNumber(title) {
+  let m = title.match(/(?:episode|épisode|ep)\s*\.?\s*(\d{1,3})\b/i); if (m) return +m[1];
+  m = title.match(/الحلقة[^\d|]{0,40}?(\d{1,3})/); if (m) return +m[1];
+  m = title.match(/(\d{1,3})\s*-\s*الحلقة/); if (m) return +m[1];
+  for (const [w, n] of Object.entries(WORDS)) if (title.includes('الحلقة ' + w)) return n;
   return null;
 }
-function parseSE(title) {
-  const t = String(title);
-  const s = t.match(/(?:الموسم|saison|season)\s*0*(\d+)|\bS0*(\d+)\s*EP?/i);
-  const e = t.match(/(?:الحلقة|episode|épisode|\bep)\s*[:.]?\s*0*(\d+)/i);
-  return { season: s ? +(s[1] || s[2]) : 0, episode: e ? +e[1] : 0 };
+function excluded(title, extra = []) {
+  const t = title.toLowerCase();
+  return EXCLUDE.some(k => t.includes(k)) || extra.some(k => title.includes(k));
 }
 
-// ---------- مخزن الحلقات ----------
-const episodes = {};
-const extraMovies = [];
-function addEpisode(seriesId, v) {
-  if (!seriesId || !v.ytId) return;
-  episodes[seriesId] = episodes[seriesId] || [];
-  if (episodes[seriesId].some(x => x.ytId === v.ytId)) return;
-  episodes[seriesId].push(v);
-}
-const ytOf = x => {
-  const raw = x.ytId || x.youtubeId || x.videoId || x.youtube || x.yt || x.id || "";
-  const m = String(raw).match(/(?:v=|youtu\.be\/|dzyt:)?([A-Za-z0-9_-]{11})$/);
-  return m ? m[1] : null;
-};
+// ---------- جلب قوائم التشغيل ----------
+const cache = {};
+const isoDur = d => { const m = (d || '').match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/); return m ? (+m[1]||0)*3600 + (+m[2]||0)*60 + (+m[3]||0) : 0; };
 
-// seed.json (الملف القديم)
-const seedItems = [
-  ...asArray(seedRaw, ["episodes", "videos", "items"]),
-  ...(Array.isArray(seedRaw.series) ? seedRaw.series : []),
-  ...(Array.isArray(seedRaw.movies) ? seedRaw.movies.map(m => ({ ...m, type: "movie" })) : [])
-];
-for (const it of seedItems) {
-  if (Array.isArray(it.episodes) || Array.isArray(it.videos)) {
-    const sid = matchSeries(it.name || it.title, it.series || it.id || it.name);
-    for (const ep of (it.episodes || it.videos)) {
-      const se = parseSE(ep.title || "");
-      addEpisode(sid, { ytId: ytOf(ep), title: ep.title || `الحلقة ${ep.episode}`,
-        season: +(ep.season || se.season || 1), episode: +(ep.episode || se.episode || 1), released: ep.released });
-    }
-    continue;
-  }
-  const yt = ytOf(it); if (!yt || BAD.test(it.title || "")) continue;
-  if (/movie|film/i.test(it.type || it.domain || "")) {
-    const mid = findWork([it.title, it.name], "movie");
-    if (mid && !byId[mid].youtube) byId[mid].youtube = yt;
-    else if (!mid) extraMovies.push({ id: `dzyt:${yt}`, type: "movie", name: it.title || it.name,
-      poster: it.poster || `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, description: it.description || "" });
-  } else {
-    const se = parseSE(it.title || "");
-    addEpisode(matchSeries(it.title || "", it.series || it.show || it.seriesId),
-      { ytId: yt, title: it.title || "حلقة", season: +(it.season || se.season || 1), episode: +(it.episode || se.episode || 1), released: it.released });
-  }
-}
-
-// playlists.json: حلقات مفردة موثقة
-for (const ep of (playlistsRaw.episodes || [])) {
-  addEpisode(findWork(ep.names || [ep.series]), { ytId: ep.ytId, title: ep.title || `الحلقة ${ep.episode}`,
-    season: +ep.season || 1, episode: +ep.episode || 1, released: ep.released });
-}
-// playlists.json: أفلام موثقة
-for (const mv of (playlistsRaw.movies || [])) {
-  const mid = findWork(mv.names || [mv.title], "movie");
-  if (mid) byId[mid].youtube = mv.ytId;
-}
-
-// ---------- قوائم التشغيل ----------
-const plDefs = asArray(playlistsRaw, ["playlists"]).map(p => ({ ...p, target: findWork(p.names || [p.series]) }));
-const toSec = t => String(t || "").split(":").reduce((a, b) => a * 60 + (+b || 0), 0);
-function walk(o, fn) { if (!o || typeof o !== "object") return; fn(o); for (const k in o) walk(o[k], fn); }
-
-async function getJSON(url) {
-  const c = new AbortController(); const t = setTimeout(() => c.abort(), 10000);
-  try { return await (await fetch(url, { signal: c.signal })).json(); } finally { clearTimeout(t); }
-}
-async function playlistViaApi(pid, key) {
-  const out = []; let page = "";
+async function fetchApi(pl) {
+  const items = []; let page = '';
   do {
-    const r = await getJSON(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${pid}&key=${key}${page ? "&pageToken=" + page : ""}`);
-    if (r.error) throw new Error(r.error.message);
-    for (const it of r.items || []) out.push({ ytId: it.snippet.resourceId.videoId, title: it.snippet.title, released: it.snippet.publishedAt });
-    page = r.nextPageToken || "";
-  } while (page && out.length < 500);
-  for (let i = 0; i < out.length; i += 50) {
-    const r = await getJSON(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${out.slice(i, i + 50).map(x => x.ytId).join(",")}&key=${key}`);
-    for (const v of r.items || []) {
-      const m = v.contentDetails.duration.match(/P(?:\d+D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/) || [];
-      const x = out.find(o => o.ytId === v.id); if (x) x.seconds = (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+    const u = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${pl}&key=${YT_KEY}${page ? '&pageToken=' + page : ''}`;
+    const j = await (await fetch(u)).json();
+    if (j.error) throw new Error(j.error.message);
+    for (const it of j.items || []) {
+      const vid = it.snippet?.resourceId?.videoId; if (!vid) continue;
+      items.push({ id: vid, title: it.snippet.title, date: it.snippet.publishedAt, thumb: it.snippet.thumbnails?.high?.url });
     }
+    page = j.nextPageToken || '';
+  } while (page);
+  for (let i = 0; i < items.length; i += 50) {
+    const ids = items.slice(i, i + 50).map(x => x.id).join(',');
+    const j = await (await fetch(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${ids}&key=${YT_KEY}`)).json();
+    const d = {}; for (const v of j.items || []) d[v.id] = isoDur(v.contentDetails.duration);
+    items.slice(i, i + 50).forEach(x => { x.dur = d[x.id] ?? null; });
   }
-  return out;
-}
-async function playlistViaPage(pid) {
-  const c = new AbortController(); const t = setTimeout(() => c.abort(), 12000);
-  const html = await (await fetch(`https://www.youtube.com/playlist?list=${pid}&hl=ar`, { signal: c.signal,
-    headers: { "Accept-Language": "ar,fr;q=0.8,en;q=0.6", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Cookie": "CONSENT=YES+1; SOCS=CAI" } })).text();
-  clearTimeout(t);
-  const m = html.match(/var ytInitialData\s*=\s*(\{.+?\});\s*<\/script>/s);
-  if (!m) return [];
-  const out = [];
-  walk(JSON.parse(m[1]), o => {
-    const r = o.playlistVideoRenderer;
-    if (r && r.videoId) out.push({ ytId: r.videoId, title: (r.title?.runs || []).map(x => x.text).join("") || r.title?.simpleText || "",
-      seconds: +r.lengthSeconds || toSec(r.lengthText?.simpleText) });
-    const l = o.lockupViewModel;
-    if (l && l.contentId && /VIDEO/.test(l.contentType || "")) {
-      let dur = ""; walk(l, z => { if (z.thumbnailBadgeViewModel?.text) dur = z.thumbnailBadgeViewModel.text; });
-      out.push({ ytId: l.contentId, title: l.metadata?.lockupMetadataViewModel?.title?.content || "", seconds: toSec(dur) });
-    }
-  });
-  return out;
-}
-let plLoaded = 0;
-async function loadPlaylists() {
-  if (plLoaded && Date.now() - plLoaded < 6 * 3600 * 1000) return;
-  plLoaded = Date.now();
-  const key = process.env.YOUTUBE_API_KEY;
-  await Promise.all(plDefs.filter(p => p.target && p.playlist).map(async p => {
-    try {
-      const vids = key ? await playlistViaApi(p.playlist, key) : await playlistViaPage(p.playlist);
-      let added = 0;
-      for (const v of vids) {
-        if (BAD.test(v.title)) continue;
-        if (v.seconds && v.seconds < MIN_SECONDS) continue;
-        const se = parseSE(v.title);
-        if (!se.episode) continue;
-        addEpisode(p.target, { ytId: v.ytId, title: v.title, season: +p.season || se.season || 1, episode: se.episode, released: v.released });
-        added++;
-      }
-      console.log(`قائمة ${p.names?.[0] || p.playlist} م${p.season}: ${added}/${vids.length} حلقة`);
-    } catch (e) { console.log(`فشل قائمة ${p.playlist}: ${e.message}`); plLoaded = Date.now() - 6 * 3600 * 1000 + 10 * 60 * 1000; }
-  }));
-}
-loadPlaylists();
-
-async function episodesFor(seriesId) {
-  await loadPlaylists();
-  const seen = new Set(); const list = [];
-  for (const v of (episodes[seriesId] || [])) {
-    const k = `${v.season}x${v.episode}`; if (seen.has(k)) continue; seen.add(k); list.push(v);
-  }
-  return list;
+  return items;
 }
 
-// ---------- الاستجابات ----------
-const validDate = d => { const t = new Date(d); return d && !isNaN(t) ? t.toISOString() : DEFAULT_DATE; };
-const preview = e => ({ id: e.id, type: e.type, name: e.name, poster: e.poster, posterShape: "poster",
-  description: e.description, ...(e.year ? { releaseInfo: e.year } : {}) });
-const NO_LINK = "\n\nهذا العمل ضمن أرشيف السينما والدراما الجزائرية. لا يتوفر رابط مشاهدة موثق حاليًا.";
-
-async function showMeta(type, id) {
-  if (id.startsWith("dzyt:")) {
-    const yt = id.slice(5); const m = extraMovies.find(x => x.id === id);
-    return { meta: { id, type: "movie", name: m ? m.name : "فيديو", poster: m ? m.poster : `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`,
-      background: `https://i.ytimg.com/vi/${yt}/maxresdefault.jpg`, description: m ? m.description : "" } };
-  }
-  const e = byId[id];
-  if (!e) return { meta: null };
-  const meta = { ...preview(e), background: e.background || e.poster };
-  if (e.type === "movie") {
-    meta.description = e.description + (e.youtube ? "\n\nمتاح للمشاهدة عبر YouTube." : NO_LINK);
-    return { meta };
-  }
-  let videos = (await episodesFor(id))
-    .sort((a, b) => a.season - b.season || a.episode - b.episode)
-    .map(v => ({ id: `dzyt:${v.ytId}`, title: v.title, season: v.season || 1, episode: v.episode || 1,
-      released: validDate(v.released), thumbnail: `https://i.ytimg.com/vi/${v.ytId}/hqdefault.jpg` }));
-  if (!videos.length) {
-    meta.description = e.description + NO_LINK;
-    videos = [{ id: `${id}:info`, title: "ℹ️ لا تتوفر حلقات حاليًا – اضغط للبحث في YouTube",
-      season: 1, episode: 1, released: DEFAULT_DATE, overview: e.description, thumbnail: e.poster }];
-  } else meta.description = e.description + `\n\n${videos.length} حلقة متاحة للمشاهدة عبر YouTube.`;
-  meta.videos = videos;
-  return { meta };
-}
-const ytStreams = yt => ({ streams: [
-  { name: "DZ Stremio", title: "▶️ YouTube", ytId: yt },
-  { name: "DZ Stremio", title: "🔗 فتح في YouTube", externalUrl: `https://www.youtube.com/watch?v=${yt}` }] });
-function showStream(type, id) {
-  if (id.startsWith("dzyt:")) return ytStreams(id.slice(5).split(":")[0]);
-  const e = byId[id.replace(/:info$/, "").split(":")[0]];
-  if (!e) return { streams: [] };
-  if (e.type === "movie" && e.youtube) return ytStreams(e.youtube);
-  const q = encodeURIComponent(`${e.name} ${e.type === "movie" ? "فيلم" : "مسلسل"} جزائري`);
-  return { streams: [{ name: "DZ Stremio", title: "🔎 البحث في YouTube", externalUrl: `https://www.youtube.com/results?search_query=${q}` }] };
-}
-async function showCatalog(type, catId, extra) {
-  let list = editorial.filter(e => e.type === type).map(preview);
-  if (type === "movie") list = list.concat(extraMovies.map(m => ({ ...m, posterShape: "poster" })));
-  if (extra.search) { const q = norm(extra.search); list = list.filter(m => norm(m.name).includes(q)); }
-  const skip = parseInt(extra.skip || 0, 10) || 0;
-  return { metas: list.slice(skip, skip + 100) };
+async function fetchHtml(pl) { // بديل بدون مفتاح API (أول ~100 فيديو)
+  const html = await (await fetch(`https://www.youtube.com/playlist?list=${pl}&hl=ar`, { headers: { 'Accept-Language': 'ar,fr;q=0.8' } })).text();
+  const items = [];
+  const re = /"playlistVideoRenderer":\{"videoId":"([\w-]{11})"[\s\S]*?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"\}[\s\S]*?(?:"lengthSeconds":"(\d+)")?/g;
+  let m; while ((m = re.exec(html))) items.push({ id: m[1], title: JSON.parse('"' + m[2] + '"'), dur: m[3] ? +m[3] : null });
+  return items;
 }
 
+async function loadPlaylist(p) {
+  const c = cache[p.playlist_id];
+  if (c && Date.now() - c.t < CACHE_MS) return c.eps;
+  let raw = [];
+  try { raw = YT_KEY ? await fetchApi(p.playlist_id) : await fetchHtml(p.playlist_id); }
+  catch (e) { console.error('playlist', p.playlist_id, e.message); if (c) return c.eps; }
+  const byNum = {}; const lasts = [];
+  for (const v of raw) {
+    if (!v.title || /deleted video|private video|فيديو خاص|فيديو محذوف/i.test(v.title)) continue;
+    if (excluded(v.title, p.exclude_video_titles || [])) continue;
+    if (v.dur !== null && v.dur < MIN_DUR) continue;
+    const n = episodeNumber(v.title);
+    if (n) { if (!byNum[n]) byNum[n] = v; }
+    else if (LAST.test(v.title)) lasts.push(v);
+  }
+  const nums = Object.keys(byNum).map(Number);
+  let max = nums.length ? Math.max(...nums) : 0;
+  for (const v of lasts) byNum[++max] = v;
+  const eps = Object.keys(byNum).map(Number).sort((a, b) => a - b).map(n => ({ n, ...byNum[n] }));
+  cache[p.playlist_id] = { t: Date.now(), eps };
+  return eps;
+}
+
+// ---------- Stremio ----------
 const manifest = {
-  id: "org.kheirod.dzstremio", // ⚠️ إذا كان المعرّف في ملفك القديم مختلفًا، ضع القديم هنا
-  version: VERSION,
-  name: "DZ Stremio",
-  description: "فهرس الأفلام والمسلسلات الجزائرية القديمة والحديثة، مع الحلقات الكاملة من YouTube عند توفرها.",
-  resources: ["catalog", "meta", "stream"],
-  types: ["movie", "series"],
-  idPrefixes: ["dz-series-", "dz-movie-", "dzyt:", "dzshow:"],
-  catalogs: [
-    { type: "series", id: "dz-series", name: "مسلسلات جزائرية", extra: [{ name: "search" }, { name: "skip" }] },
-    { type: "movie", id: "dz-movies", name: "أفلام جزائرية", extra: [{ name: "search" }, { name: "skip" }] }
-  ],
+  id: ADDON_ID, version: '1.0.0', name: 'DZ Stremio',
+  description: 'مسلسلات جزائرية من قوائم التشغيل الرسمية على YouTube',
+  resources: ['catalog', 'meta', 'stream'], types: ['series'], idPrefixes: ['dz:'],
+  catalogs: [{ type: 'series', id: 'dz-series', name: 'مسلسلات جزائرية', extra: [{ name: 'search' }, { name: 'skip' }] }],
   behaviorHints: { configurable: false }
 };
 
+async function seriesPoster(s) {
+  if (s.poster) return s.poster;
+  const c = cache[s.seasons[0].playlist_id];
+  const v = c?.eps?.[0];
+  return v ? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg` : undefined;
+}
+function seriesDesc(s) {
+  const seasons = s.seasons.length > 1 ? `${s.seasons.length} مواسم` : 'موسم واحد';
+  return (s.description ? s.description + '\n\n' : '') + `مسلسل جزائري — ${seasons}. المصدر: ${s.channel || 'YouTube'}.`;
+}
+const norm = t => (t || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
+
+async function catalog(extra) {
+  let list = Object.values(SERIES);
+  if (extra.search) { const q = norm(extra.search); list = list.filter(s => norm(s.name).includes(q) || norm(s.name_fr).includes(q)); }
+  list.sort((a, b) => Math.max(0, ...b.years) - Math.max(0, ...a.years));
+  const skip = +extra.skip || 0;
+  const metas = [];
+  for (const s of list.slice(skip, skip + 100)) metas.push({
+    id: s.id, type: 'series', name: s.name, poster: await seriesPoster(s), posterShape: 'landscape',
+    description: seriesDesc(s), releaseInfo: s.years.length ? String(Math.min(...s.years)) : undefined
+  });
+  return { metas };
+}
+
+async function meta(id) {
+  const s = SERIES[id]; if (!s) return { meta: null };
+  const videos = [];
+  for (const p of s.seasons) {
+    const eps = await loadPlaylist(p);
+    for (const e of eps) videos.push({
+      id: `${id}:${p.season}:${e.n}`, title: `${s.name} — الموسم ${p.season} الحلقة ${e.n}`,
+      season: p.season, episode: e.n, thumbnail: `https://i.ytimg.com/vi/${e.id}/hqdefault.jpg`,
+      released: e.date || new Date(Date.UTC(p.year || 2000, 0, e.n)).toISOString()
+    });
+  }
+  const poster = await seriesPoster(s);
+  return { meta: { id, type: 'series', name: s.name, poster, posterShape: 'landscape', background: poster?.replace('hqdefault', 'maxresdefault'),
+    description: seriesDesc(s), releaseInfo: s.years.length ? String(Math.min(...s.years)) : undefined, videos } };
+}
+
+async function stream(id) {
+  const [, slugId, season, ep] = id.split(':');
+  const s = SERIES['dz:' + slugId]; if (!s) return { streams: [] };
+  const p = s.seasons.find(x => x.season == season); if (!p) return { streams: [] };
+  const e = (await loadPlaylist(p)).find(x => x.n == ep); if (!e) return { streams: [] };
+  return { streams: [
+    { ytId: e.id, name: 'YouTube', title: e.title },
+    { externalUrl: `https://www.youtube.com/watch?v=${e.id}`, name: 'YouTube', title: 'فتح في تطبيق YouTube' }
+  ] };
+}
+
 // ---------- الخادم ----------
-function send(res, code, obj) {
-  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "*", "Cache-Control": "max-age=600" });
+function send(res, obj, code = 200) {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'max-age=3600' });
   res.end(JSON.stringify(obj));
 }
-function parseExtra(s) {
-  const out = {}; if (!s) return out;
-  for (const p of s.split("&")) { const [k, v] = p.split("="); out[decodeURIComponent(k)] = decodeURIComponent(v || ""); }
-  return out;
-}
-http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   try {
-    if (req.method === "OPTIONS") return send(res, 200, {});
-    const url = decodeURIComponent(req.url.split("?")[0]);
-    if (url === "/" || url === "/manifest.json") return send(res, 200, manifest);
-    if (url === "/debug.json") { await loadPlaylists();
-      return send(res, 200, Object.fromEntries(Object.entries(episodes).map(([k, v]) => [`${k} ${byId[k]?.name}`, v.length]))); }
-    const m = url.match(/^\/(catalog|meta|stream)\/(movie|series)\/([^/]+?)(?:\/([^/]+?))?\.json$/);
-    if (!m) return send(res, 404, { err: "not found" });
-    const [, resource, type, id, extra] = m;
-    if (resource === "catalog") return send(res, 200, await showCatalog(type, id, parseExtra(extra)));
-    if (resource === "meta") return send(res, 200, await showMeta(type, id));
-    if (resource === "stream") return send(res, 200, showStream(type, id));
-  } catch (e) { console.error(e); send(res, 500, { err: e.message }); }
-}).listen(PORT, () => console.log(`DZ Stremio v${VERSION} على المنفذ ${PORT} — ${editorial.length} عمل`));
+    const u = decodeURIComponent(req.url.split('?')[0]);
+    if (u === '/' || u === '/manifest.json') return send(res, manifest);
+    let m;
+    if ((m = u.match(/^\/catalog\/series\/dz-series(?:\/(.+))?\.json$/))) {
+      const extra = Object.fromEntries((m[1] || '').split('&').filter(Boolean).map(kv => kv.split('=')));
+      return send(res, await catalog(extra));
+    }
+    if ((m = u.match(/^\/meta\/series\/(.+)\.json$/))) return send(res, await meta(m[1]));
+    if ((m = u.match(/^\/stream\/series\/(.+)\.json$/))) return send(res, await stream(m[1]));
+    if (u === '/health') return send(res, { ok: true, series: Object.keys(SERIES).length, cached: Object.keys(cache).length, apiKey: !!YT_KEY });
+    send(res, { error: 'not found' }, 404);
+  } catch (e) { console.error(e); send(res, { error: e.message }, 500); }
+});
+
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`DZ Stremio on :${PORT} — ${Object.keys(SERIES).length} series, API key: ${!!YT_KEY}`);
+    (async () => { for (const s of Object.values(SERIES)) for (const p of s.seasons) await loadPlaylist(p); console.log('cache warmed'); })();
+  });
+}
+module.exports = { episodeNumber, excluded, SERIES, loadPlaylist, cache, server };

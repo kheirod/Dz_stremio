@@ -1,15 +1,2 @@
-{
-  "name": "dz-stremio",
-  "version": "0.8.0",
-  "private": true,
-  "scripts": {
-    "start": "node index.js"
-  },
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "stremio-addon-sdk": "^1.6.10",
-    "fast-xml-parser": "^4.5.0"
-  }
-}
+{ "name": "dz-stremio", "version": "1.0.0", "main": "index.js",
+  "scripts": { "start": "node index.js" }, "engines": { "node": ">=18" } }
